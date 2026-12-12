@@ -14,13 +14,5 @@
   "city": "Indianapolis",
   "price": 49.87,
   "venue": "Cain's Creative Chaos"
- },
- {
-  "url": "https://www.eventbrite.com/e/draw-again-a-drawing-workshop-for-adults-tickets-2006223614838",
-  "start": "2027-01-05T18:30:00-05:00",
-  "end": "2027-01-05T20:30:00-05:00",
-  "city": "Indianapolis",
-  "price": 49.87,
-  "venue": "Cain's Creative Chaos"
  }
 ]
