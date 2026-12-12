@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Rebuild the dates on the site from the live event pages.
+Luma events come from my public calendar feed; other listings from events-elsewhere.txt.
+If a page can't be read, its last known details stay up and the run exits 1 so someone hears about it."""
+import datetime as dt, html, json, pathlib, re, sys, urllib.request
+from zoneinfo import ZoneInfo
+HERE = pathlib.Path(__file__).resolve().parent
+FEED = "https://api.lu.ma/ics/get?entity=calendar&id=cal-SBTrTJsz0HdP2PG"
+TZ = ZoneInfo("America/Indiana/Indianapolis")
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8", "replace")
+
+def event_data(page):
+    for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', page, re.S):
+        try: data = json.loads(block)
+        except ValueError: continue
+        for d in data if isinstance(data, list) else [data]:
+            if isinstance(d, dict) and "startDate" in d and "endDate" in d: return d
+    raise ValueError("no event details on the page")
+
+def price(d):
+    offers = d.get("offers") or []
+    offers = offers if isinstance(offers, list) else [offers]
+    nums = [float(o[k]) for o in offers for k in ("lowPrice", "price") if o.get(k) not in (None, "")]
+    return min(nums) if nums else None
+
+def details(url, venue, page):
+    d = event_data(page)
+    if "Cancelled" in str(d.get("eventStatus", "")): return None
+    start, end = (dt.datetime.fromisoformat(d[k].replace("Z", "+00:00").replace(".000", "")) for k in ("startDate", "endDate"))
+    if end - start > dt.timedelta(hours=24):
+        raise ValueError("this link covers several dates; use the link for one date")
+    loc = d.get("location") or {}
+    if isinstance(loc, list): loc = loc[0] if loc else {}
+    addr = loc.get("address") or {}
+    city = addr.get("addressLocality", "") if isinstance(addr, dict) else ""
+    return dict(url=url, start=start.isoformat(), end=end.isoformat(), city=city, price=price(d),
+                venue=venue or re.sub(r",? LLC$", "", loc.get("name", "")))
+
+def luma_events(ics):
+    if "BEGIN:VCALENDAR" not in ics: raise ValueError("the Luma feed was not a calendar")
+    ics = re.sub(r"\r?\n[ \t]", "", ics)
+    out = []
+    for ev in ics.split("BEGIN:VEVENT")[1:]:
+        link = re.search(r"https://(?:luma\.com|lu\.ma)/[\w-]+", ev)
+        end = re.search(r"DTEND[^:]*:(\d{8}T\d{6})Z", ev)
+        if link and end and "STATUS:CANCELLED" not in ev:
+            out.append((link[0], dt.datetime.strptime(end[1], "%Y%m%dT%H%M%S").replace(tzinfo=dt.timezone.utc)))
+    return out
+
+def collect(old, now, get=fetch):
+    """Returns (events, problems). A link that fails keeps its old entry."""
+    known, problems, wanted = {e["url"]: e for e in old}, [], []
+    try: wanted += [(u, "") for u, end in luma_events(get(FEED)) if end > now]
+    except Exception as e:
+        problems.append(f"Luma feed: {e}")
+        wanted += [(u, "") for u in known if "luma.com" in u or "lu.ma" in u]
+    for line in (HERE / "events-elsewhere.txt").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            u, _, v = line.partition("|"); wanted.append((u.strip(), v.strip()))
+    events = []
+    for url, venue in dict(wanted).items():
+        try:
+            page = get(url)
+            if "luma.com" in url and '"visibility":"private"' in page: continue
+            e = details(url, venue, page)
+        except Exception as ex:
+            problems.append(f"{url}: {ex}"); e = known.get(url)
+        if e and dt.datetime.fromisoformat(e["end"]) > now: events.append(e)
+    return sorted(events, key=lambda e: e["start"]), problems
+
+def clock(t, half=True):
+    s = f"{t.hour % 12 or 12}" + (f":{t.minute:02d}" if t.minute else "")
+    return s + (" am" if t.hour < 12 else " pm") if half else s
+
+def row(e):
+    a, b = (dt.datetime.fromisoformat(e[k]).astimezone(TZ) for k in ("start", "end"))
+    when = f"{clock(a, (a.hour < 12) != (b.hour < 12))} to {clock(b)}"
+    where = e["venue"] + (f", {e['city']}" if e["city"] else "")
+    p = e["price"]
+    cost = "" if p is None else " Free." if p == 0 else f" ${p:.2f} with fees.".replace(".00", "") if "eventbrite" in e["url"] else f" ${p:.2f}.".replace(".00", "")
+    if "eventbrite" in e["url"]: cost += f" Choose {a:%a} {a.day} on the ticket page."
+    x = html.escape
+    return (f'<li data-end="{x(e["end"])}"><b>{a:%a} {a.day} {a:%B}</b><span>{x(when)} at {x(where)}.{x(cost)}</span>'
+            f'<a class="btn" href="{x(e["url"])}">{"Save a seat" if p == 0 else "Get a ticket"}</a></li>')
+
+def render(page, events):
+    new, n = re.subn(r"<!--events-->.*?<!--/events-->", lambda _: "<!--events-->\n" + "\n".join(map(row, events)) + "\n<!--/events-->", page, flags=re.S)
+    if n != 1: raise SystemExit("the events markers are missing from index.html; nothing was changed")
+    return new
+
+if __name__ == "__main__":
+    cache, page = HERE / "events.json", HERE / "index.html"
+    old = json.loads(cache.read_text()) if cache.exists() else []
+    events, problems = collect(old, dt.datetime.now(dt.timezone.utc))
+    before = page.read_text(); after = render(before, events)
+    if after != before: page.write_text(after)
+    cache.write_text(json.dumps(events, indent=1) + "\n")
+    print(f"{len(events)} upcoming; page {'updated' if after != before else 'already right'}")
+    for e in events: print(" ", e["start"], e["venue"], e["price"])
+    for p in problems: print("PROBLEM", p)
+    sys.exit(bool(problems))

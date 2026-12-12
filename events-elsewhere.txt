@@ -1,0 +1,4 @@
+# Events that other people list for me (Eventbrite and so on). One link per line, one line per date.
+# Luma events need nothing here: they are picked up automatically.
+https://www.eventbrite.com/e/draw-again-a-drawing-workshop-for-adults-tickets-2006223610826 | Cain's Creative Chaos
+https://www.eventbrite.com/e/draw-again-a-drawing-workshop-for-adults-tickets-2006223614838 | Cain's Creative Chaos
