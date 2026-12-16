@@ -37,7 +37,8 @@ def details(url, venue, page):
     if isinstance(loc, list): loc = loc[0] if loc else {}
     addr = loc.get("address") or {}
     city = addr.get("addressLocality", "") if isinstance(addr, dict) else ""
-    return dict(url=url, start=start.isoformat(), end=end.isoformat(), city=city, price=price(d),
+    name = html.unescape(str(d.get("name", ""))).split(",")[0].strip()
+    return dict(url=url, name=name, start=start.isoformat(), end=end.isoformat(), city=city, price=price(d),
                 venue=venue or re.sub(r",? LLC$", "", loc.get("name", "")))
 
 def luma_events(ics):
@@ -82,7 +83,13 @@ def row(e):
     where = e["venue"] + (f", {e['city']}" if e["city"] else "")
     p = e["price"]
     cost = "" if p is None else " Free." if p == 0 else f" ${p:.2f} with fees.".replace(".00", "") if "eventbrite" in e["url"] else f" ${p:.2f}.".replace(".00", "")
-    if "eventbrite" in e["url"]: cost += f" Choose {a:%a} {a.day} on the ticket page."
+    if "eventbrite" in e["url"]:
+        name = e.get("name", "")
+        # The night is the Drawing Hour; when the host's listing uses another title, say it so people find it by either name.
+        cost += (f" The ticket page calls it {name}. Choose {a:%a} {a.day} there." if name and "drawing hour" not in name.lower()
+                 else f" Choose {a:%a} {a.day} on the ticket page.")
+    # Why that night: the first of its weekday in January is the year's fresh start (Dai, Milkman & Riis 2014).
+    if a.month == 1 and a.day <= 7: cost += f" The first {a:%A} of the year."
     x = html.escape
     return (f'<li data-end="{x(e["end"])}"><b>{a:%a} {a.day} {a:%B}</b><span>{x(when)} at {x(where)}.{x(cost)}</span>'
             f'<a class="btn" href="{x(e["url"])}">{"Save a seat" if p == 0 else "Get a ticket"}</a></li>')

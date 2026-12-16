@@ -35,6 +35,18 @@ class T(unittest.TestCase):
     def test_row_words_and_escaping(self):
         r = u.row(dict(url="https://luma.com/a", start="2026-12-13T19:00:00+00:00", end="2026-12-13T21:00:00+00:00", venue="Room <b>", city="Indianapolis", price=0))
         self.assertIn("Sun 13 December", r); self.assertIn("2 to 4 pm", r); self.assertNotIn("Room <b>", r)
+    def test_ticket_page_title_is_named_when_it_is_not_the_drawing_hour(self):
+        eb = dict(url="https://www.eventbrite.com/e/x", start="2026-12-22T18:30:00-05:00", end="2026-12-22T20:30:00-05:00", venue="Cain's", city="", price=49.87)
+        d = u.details(eb["url"], "Cain's", ld(eb["start"], eb["end"], 49.87, name="Draw Again, a drawing workshop for adults"))
+        self.assertEqual(d["name"], "Draw Again")
+        self.assertIn("The ticket page calls it Draw Again. Choose Tue 22 there.", u.row(d))
+        self.assertIn("Choose Tue 22 on the ticket page.", u.row(dict(eb, name="The Drawing Hour")))
+        self.assertIn("Choose Tue 22 on the ticket page.", u.row(eb))
+    def test_first_weekday_of_january_says_why(self):
+        jan = dict(url="https://www.eventbrite.com/e/x", name="Draw Again", start="2027-01-05T18:30:00-05:00", end="2027-01-05T20:30:00-05:00", venue="Cain's", city="", price=49.87)
+        self.assertIn("The first Tuesday of the year.", u.row(jan))
+        self.assertNotIn("of the year", u.row(dict(jan, start="2027-01-12T18:30:00-05:00", end="2027-01-12T20:30:00-05:00")))
+        self.assertNotIn("of the year", u.row(dict(jan, start="2026-12-22T18:30:00-05:00", end="2026-12-22T20:30:00-05:00")))
     def test_missing_markers_stop(self):
         with self.assertRaises(SystemExit): u.render("<html>", [])
 unittest.main()
