@@ -22,6 +22,12 @@ jobs:
           git diff --cached --quiet || { git commit -m "Update event dates"; git push; }
           mkdir _site && cp -r index.html img _site/
       - uses: actions/upload-pages-artifact@v3
-      - uses: actions/deploy-pages@v4
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true  # GitHub sometimes can't see the just-uploaded artifact yet
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
       - if: steps.events.outcome == 'failure'
         run: echo "An event page could not be read. The old dates are still up." && exit 1
