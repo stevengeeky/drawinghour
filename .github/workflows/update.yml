@@ -2,6 +2,8 @@ name: Keep the dates current
 on:
   schedule: [{cron: "23 5,11,17,23 * * *"}]
   workflow_dispatch:
+    inputs:
+      test_retry: {type: boolean, default: false, description: "Make the first deploy miss its artifact, to prove the retry"}
   push: {branches: [main]}
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: site
@@ -24,6 +26,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
       - id: deploy
         uses: actions/deploy-pages@v4
+        with: {artifact_name: "${{ inputs.test_retry && 'missing-on-purpose' || 'github-pages' }}"}
         continue-on-error: true  # GitHub sometimes can't see the just-uploaded artifact yet
       - if: steps.deploy.outcome == 'failure'
         run: sleep 30
