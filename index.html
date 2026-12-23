@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Steven O'Riley</title>
+<html lang="en"><head><meta charset="utf-8"><title>Draw again with Steven O'Riley</title>
 <meta name="description" content="Come draw with people in Indianapolis, beginners welcome. Upcoming dates, photos, and how to host one at your place.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -8,15 +8,33 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,Avenir,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
-h1,h2,p{margin:0}h2{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1,h2,p{margin:0}[hidden]{display:none!important}h2{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px;padding:22px 5vw 16px}
-h1{font:400 clamp(30px,5vw,46px)/1.3 "Nothing You Could Do","Bradley Hand",cursive}
+.name,.hand{font:400 clamp(30px,5vw,46px)/1.3 "Nothing You Could Do","Bradley Hand",cursive}
+header{position:relative;z-index:2;justify-content:flex-start;column-gap:44px}
+.top{background:var(--sun);margin-top:-110px;padding:0 5vw clamp(40px,5vw,76px);display:grid;grid-template-columns:1.15fr 1fr;gap:0 4vw}
+.top>div:first-child{display:grid;gap:24px;justify-items:start;align-content:center;padding:130px 0 50px}
+h1{font-size:clamp(50px,7.6vw,118px);line-height:.96;font-weight:800;letter-spacing:-.04em}
+h1 span{display:block;color:var(--plum);font:400 .66em/1.3 "Nothing You Could Do","Bradley Hand",cursive;letter-spacing:-.03em;margin-top:.1em;white-space:nowrap}
+.top p{font-size:19px;max-width:32em}
+.lily{margin:0;position:relative}.lily img{display:block;width:100%;max-width:600px;margin:0 auto;height:auto}
+.lily figcaption,.face figcaption{background:none;padding:0}.lily figcaption{left:auto;right:0;bottom:4%}
+.sheet{grid-column:1/-1;background:#fff;padding:22px 28px 16px;box-shadow:0 18px 40px #4b3a8630;margin-top:-30px;position:relative}
+.sheet .hand{font-size:clamp(28px,3.6vw,50px)}.sheet small{display:block;font-size:17px;font-weight:600}
+canvas{display:block;width:100%;height:340px;touch-action:none;cursor:crosshair;border-block:1px solid #231a2e33;margin:10px 0 8px}
+.under{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px}.under p{font-size:17px;line-height:1.35;max-width:none}
+.under button{flex:none;font:600 15px Figtree,Avenir,sans-serif;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:99px;min-height:44px;padding:6px 16px}
+.do{padding:clamp(44px,6vw,90px) 5vw}.do ol{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px 3vw}
+.do li{border-top:4px solid var(--orange);padding-top:14px}.do li b{display:block;font-size:23px;line-height:1.2;margin-bottom:8px}.do h2+p{margin-top:12px}
+.face{margin:0;background:#000;color:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative}
+.face img{width:100%;height:auto;display:block}.face .hand{font-size:clamp(38px,5vw,76px);line-height:1.35}.face div{padding:40px 5vw 40px 2vw}.face small{display:block;font-size:17px;font-weight:600;margin-bottom:14px}
+.face figcaption{position:static;color:#fff;margin-top:26px;font-weight:400;font-size:15px}
+.dates .know{margin-top:26px;max-width:760px}.dates .know b{font-size:inherit;line-height:inherit}
 nav{display:flex;flex-wrap:wrap;gap:0 22px;font-weight:600}nav a{display:inline-flex;align-items:center;min-height:44px}
 .strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
 .strip figure{flex:none;margin:0;position:relative;scroll-snap-align:start;height:clamp(340px,62vh,600px)}
 .strip img{height:100%;width:auto;max-width:92vw;object-fit:cover;display:block}
 figcaption{position:absolute;left:10px;bottom:10px;background:#fff;padding:3px 10px;font-size:14px;font-weight:600}
-.hi{display:grid;grid-template-columns:1.5fr 1fr;gap:24px 6vw;align-items:center;padding:clamp(32px,5vw,64px) 5vw}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;background:var(--plum);color:#fff;font-weight:600;text-decoration:none;border-radius:99px}
 .dates{background:var(--orange);padding:clamp(36px,5vw,68px) 5vw}
 .dates ul{list-style:none;margin:26px 0 0;padding:0}
@@ -29,27 +47,66 @@ figcaption{position:absolute;left:10px;bottom:10px;background:#fff;padding:3px 1
 .biz>div{display:grid;gap:20px;align-content:start;justify-items:start}.biz .btn{background:var(--sun);color:var(--ink)}
 .biz ol{margin:0;padding:0;list-style:none}.biz li{padding:16px 0;border-top:1px solid #ffffff66}.biz li b{display:block;font-size:20px}
 footer{padding:32px 5vw 44px;display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;font-size:15px}
-@media(max-width:720px){.hi,.how,.biz{grid-template-columns:minmax(0,1fr)}.dates li{grid-template-columns:minmax(0,1fr)}.dates .btn{justify-self:start;margin-top:6px}.strip figure{height:400px}}
+@media(max-width:720px){.top,.face,.how,.biz{grid-template-columns:minmax(0,1fr)}.dates li{grid-template-columns:minmax(0,1fr)}.dates .btn{justify-self:start;margin-top:6px}.strip figure{height:400px}canvas{height:240px}.top{margin-top:-170px}.top>div:first-child{padding:185px 0 6px}.lily img{width:82%}.sheet{padding:18px 18px 12px;margin-top:0}.do ol{grid-template-columns:minmax(0,1fr)}.face div{padding:8px 5vw 44px}}
 .said{margin:28px 0 0;padding:0;max-width:760px}.said p{font-size:24px;line-height:1.35;margin:0 0 8px}.said cite{font-style:normal;font-size:16px}
+.quote{background:#dccff7;padding:clamp(56px,8vw,120px) 5vw}.quote .said{margin:0 auto;max-width:980px;text-align:center}.quote .said p{font-size:clamp(27px,3.6vw,48px);line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin-bottom:22px}.quote .said cite{font-size:17px}
+.top h1{max-width:100%}.top h1 span{white-space:normal!important;text-wrap:balance}.lily{align-self:end;padding-top:96px}.lily img{max-width:600px}.lily figcaption{bottom:10px}.sheet{margin-top:0}.under p{flex:1}.under .send{background:var(--plum);border-color:var(--plum);color:#fff}
+@media(max-width:720px){.lily{padding-top:0}.under{flex-wrap:wrap}.under p{flex:1 0 100%}}
+.under{flex-wrap:wrap}#guess{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}#guess input{flex:1 1 220px;min-height:46px;padding:8px 14px;font:inherit;color:var(--ink);border:2px solid var(--ink);border-radius:10px}#guess button{font:600 15px Figtree,Avenir,sans-serif;background:var(--plum);color:#fff;border:0;border-radius:99px;min-height:46px;padding:6px 18px}
 </style></head><body>
-<header><h1>Steven O'Riley</h1><nav aria-label="Social links"><a href="https://www.instagram.com/stevengeeky/">Instagram</a><a href="#dates">Dates</a><a href="#business">Host one</a><a href="mailto:steven@stevenoriley.com">Email</a></nav></header>
+<header><p class="name">Steven O'Riley</p><nav aria-label="Social links"><a href="https://www.instagram.com/stevengeeky/">Instagram</a><a href="#dates">Dates</a><a href="#business">Host one</a><a href="mailto:steven@stevenoriley.com">Email</a></nav></header>
 <main>
+<section class="top"><div><h1>You used to draw. <span>Come draw again.</span></h1><p>Hi, I'm Steven. I get people together to draw. It's called the Drawing Hour. If the last thing you drew was in third grade, come anyway. Pens and paper will be waiting for you.</p><a class="btn" href="#dates">See the dates</a></div>
+<figure class="lily"><img src="img/dog.png" alt="Pencil drawing of a shaggy dog looking straight at you"><figcaption>Tucker, by me</figcaption></figure>
+<div class="sheet" id="sheet" hidden><small id="lead">Try one right here. Your prompt is:</small><p class="hand" id="prompt">Your inbox, as an animal</p><form id="guess" hidden><label for="g">What do you think the prompt was?</label><input id="g" autocomplete="off" maxlength="80"><button class="send">That's my guess</button></form><canvas id="paper" role="img" aria-label="A page you can draw on with a finger, pen or mouse"></canvas><div class="under"><p id="say" role="status">I started you off with a line. What could it turn into?</p><button type="button" id="next">Another prompt</button><button type="button" id="again" hidden>Start over</button><button type="button" class="send" id="send" hidden>Send it to a friend to guess</button></div></div></section>
 <div class="strip" tabindex="0" aria-label="Photos from the Drawing Hour">
 <figure><img src="img/monster.jpg" alt="A man in a cap grinning beside his drawing of a toothy monster"><figcaption>Ripple Boulder, 8 December</figcaption></figure>
-<figure><img src="img/group.jpg" alt="Eight people smiling around a table covered in drawings"><figcaption>City Dweller Photography, 22 November</figcaption></figure>
+<figure><img src="img/group.jpg" alt="A group of people smiling around a table covered in drawings"><figcaption>City Dweller Photography, 22 November</figcaption></figure>
 <figure><img src="img/thumbsup.jpg" alt="A smiling man giving a thumbs up and holding his drawing in front of an orange climbing wall"><figcaption>Ripple Boulder, 24 November</figcaption></figure>
 <figure><img src="img/mats.jpg" alt="People drawing on the mats under a bright climbing wall"><figcaption>Ripple Boulder, 24 November</figcaption></figure>
 </div>
-<section class="hi"><h2>Hi, I'm Steven. I get people together to draw</h2><p>It's called the Drawing Hour. Come sit beside someone you may not have met yet. If the last thing you drew was in third grade, come anyway. Pens and paper will be waiting for you.</p></section>
+<section class="do"><h2>So what do we do?</h2><ol>
+<li><b>Draw a secret prompt</b>You'll be given your own card that you can't share. Draw how it feels to you.</li>
+<li><b>Guess each other's</b>The drawings are the clues. Use them to guess each person's prompt.</li>
+<li><b>Then something different</b>This part changes every time. Draw from your own side of the table, and talk if you want to, but you don't have to.</li>
+<li><b>Share at the end</b>Show us what you made. I'm going to want to hear about it.</li></ol></section>
+<figure class="face"><img src="img/portrait.jpg" alt="White chalk-like drawing on black of a face half in shadow, most of it left dark"><div><p class="hand">You don't have to draw every hair for it to be a face.</p><figcaption>My drawing, after a photograph by Julia Margaret Cameron, 1867</figcaption></div></figure>
+<section class="quote"><blockquote class="said"><p>“I had a lot of fun, and it was very relaxing to go outside of my house and do art! And I liked the prompts.”</p><cite>Amanda, Cain's Creative Chaos, 22 December</cite></blockquote></section>
 <section class="dates" id="dates"><h2>Come to one</h2><ul>
 <!--events-->
 <li data-end="2027-01-05T20:30:00-05:00"><b>Tue 5 January</b><span>6:30 to 8:30 pm at Cain&#x27;s Creative Chaos, Indianapolis. $49.87 with fees. The ticket page calls it Draw Again. Choose Tue 5 there. The first Tuesday of the year.</span><a class="btn" href="https://www.eventbrite.com/e/draw-again-a-drawing-workshop-for-adults-tickets-2006223614838">Get a ticket</a></li>
 <!--/events-->
-</ul><p id="none" hidden>The next one is being planned. New dates go up on <a href="https://www.instagram.com/stevengeeky/">Instagram</a> first.</p><blockquote class="said"><p>“I had a lot of fun, and it was very relaxing to go outside of my house and do art! And I liked the prompts.”</p><cite>Amanda, Cain's Creative Chaos, 22 December</cite></blockquote></section>
-<section class="how"><img src="img/laughing.jpg" alt="Someone laughing and holding a clipboard drawing in the air"><div><h2>Everyone's mind goes somewhere different</h2><p>Two people can sit side by side and come up with completely different things. You get a little look at how other people think. Whether anyone sees yours is up to you.</p><p>It changes with the place, too. At the climbing gym we shut our eyes and traced the holds by feel.</p></div></section>
+</ul><p id="none" hidden>The next one is being planned. New dates go up on <a href="https://www.instagram.com/stevengeeky/">Instagram</a> first.</p></section>
+<section class="how"><img src="img/laughing.jpg" alt="Someone laughing and holding a clipboard drawing in the air"><div><h2>Everyone's mind goes somewhere different</h2><p>Two people can sit side by side with the same prompt and come up with completely different things. You get a little look at how other people think.</p><p>It changes with the place, too. At the climbing gym we shut our eyes and traced the holds by feel.</p></div></section>
 <section class="biz" id="business"><div><h2>Are you a business reading this? Let's do one together</h2><p>If you've got a room and some people, I'd love to hear from you. It could be a gym, a bar or your office. I'll bring what we need and run the whole thing.</p><a class="btn" href="mailto:steven@stevenoriley.com?subject=Let's%20host%20a%20Drawing%20Hour">Email me about your room</a><p>steven@stevenoriley.com</p></div>
 <ol><li><b>Tell me about your place</b>A couple of lines and a day that suits you.</li><li><b>I'll stop by</b>Every place has something worth drawing. I'd like to find yours.</li><li><b>We pick a date</b>Then I plan the event around your room so that it belongs there.</li></ol></section>
 </main>
 <footer><span>O'Riley Studio LLC, Fishers, Indiana</span><span>Photos shared with permission. You can always sit out of pictures.</span><a href="https://www.instagram.com/stevengeeky/">@stevengeeky</a></footer>
-<script>{const l=[...document.querySelectorAll('.dates li')];l.forEach(x=>x.hidden=new Date(x.dataset.end)<new Date());l.forEach(x=>{if(x.hidden)x.style.display='none'});document.getElementById('none').hidden=l.some(x=>!x.hidden)}</script>
+<script>{const l=[...document.querySelectorAll('.dates li')];l.forEach(x=>x.hidden=new Date(x.dataset.end)<new Date());l.forEach(x=>{if(x.hidden)x.style.display='none'});document.getElementById('none').hidden=l.some(x=>!x.hidden);}</script>
+<script>{
+const $=i=>document.getElementById(i),c=$('paper'),g=c.getContext('2d'),say=$('say');
+// Prompts keep their place in this list: links people have already sent point to them by number. Add new ones at the end.
+const P=['Your inbox, as an animal','A meeting that should have been a bird','Your shoulders, if they could leave','What your desk knows','A sound worth keeping'];
+const start=[];for(let i=0;i<=40;i++){const t=i/40;start.push([.3+.34*t,.6-.2*Math.sin(t*Math.PI*.92)+.03*Math.sin(t*9)])}
+let n=0,lines=[start],mine=false,now=null,friend=false;
+// The whole drawing travels in the link, after the #, so it never reaches a server. Two bytes a point, 255 ends a line.
+const pack=()=>{const o=[1,n];for(const l of lines){let k=[-9,-9];l.forEach((p,i)=>{const q=[Math.round(p[0]*250),Math.round(p[1]*250)];if(i&&i<l.length-1&&Math.hypot(q[0]-k[0],q[1]-k[1])<3)return;o.push(...q);k=q});o.push(255)}
+return btoa(String.fromCharCode(...o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unpack=s=>{try{const o=[...atob(s.replace(/-/g,'+').replace(/_/g,'/'))].map(x=>x.charCodeAt(0));if(o[0]!==1||!P[o[1]])return null;const L=[];let l=[];for(let i=2;i<o.length;){if(o[i]===255){if(l.length)L.push(l);l=[];i++;continue}if(o[i]>250||!(o[i+1]<=250))return null;l.push([o[i]/250,o[i+1]/250]);i+=2}return L.length?{n:o[1],L}:null}catch{return null}};
+const draw=()=>{const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1,s=Math.min(w/1.9,h),x0=(w-s*1.9)/2,y0=(h-s)/2;c.width=w*d;c.height=h*d;g.scale(d,d);g.lineWidth=3.5;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#231a2e';
+for(const l of lines){const p=l.map(([x,y])=>[x0+x*s*1.9,y0+y*s]);g.beginPath();if(p.length<2){g.arc(...p[0],2,0,7);g.fill();continue}g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);g.lineTo(...p[p.length-1]);g.stroke()}};
+const at=e=>{const w=c.clientWidth,h=c.clientHeight,s=Math.min(w/1.9,h),q=v=>Math.max(0,Math.min(1,v));return[q((e.offsetX-(w-s*1.9)/2)/(s*1.9)),q((e.offsetY-(h-s)/2)/s)]};
+const fresh=()=>{friend=false;mine=false;lines=[start];$('lead').textContent='Try one right here. Your prompt is:';$('prompt').hidden=false;$('prompt').textContent=P[n];$('guess').hidden=true;$('next').hidden=false;$('again').hidden=$('send').hidden=true;say.textContent='I started you off with a line. What could it turn into?';draw()};
+c.addEventListener('pointerdown',e=>{if(friend||e.button||now)return;now=[at(e)];now.id=e.pointerId;lines.push(now);try{c.setPointerCapture(e.pointerId)}catch{}draw()});
+c.addEventListener('pointermove',e=>{if(now&&now.id===e.pointerId){now.push(at(e));draw()}});
+const up=e=>{if(!now||now.id!==e.pointerId)return;now=null;mine=true;$('again').hidden=$('send').hidden=false;$('next').hidden=true;say.textContent='Ha, look at you. Nobody sees it unless you send it.'};
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+$('again').addEventListener('click',fresh);
+$('next').addEventListener('click',()=>{if(friend){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}n=(n+1)%P.length;$('next').textContent='Another prompt';fresh()});
+$('send').addEventListener('click',async()=>{const url=location.href.split('#')[0]+'#d='+pack(),text='I drew something. Can you guess what it is?';if(url.length>7000){say.textContent="That's a lot of drawing. It won't fit in a link, so start over and keep it a little simpler.";return}
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text,url});say.textContent='Sent. Now see if they get it.'}catch{}return}
+try{await navigator.clipboard.writeText(url);say.textContent='Link copied. Paste it to a friend and see if they get it.'}catch{prompt('Copy this link and send it to a friend:',url)}});
+$('guess').addEventListener('submit',e=>{e.preventDefault();const v=$('g').value.trim();$('guess').hidden=true;$('lead').textContent=v?'You said “'+v+'”. The prompt was:':'The prompt was:';$('prompt').hidden=false;$('prompt').textContent=P[n];say.textContent='Your turn.';$('next').textContent='Draw one back';$('next').hidden=false});
+const open=()=>{const m=location.hash.match(/^#d=([\w-]+)$/),f=m&&unpack(m[1]);if(!f){return false}friend=true;n=f.n;lines=f.L;$('lead').textContent='A friend drew this for you.';$('prompt').hidden=true;$('guess').hidden=false;$('g').value='';$('next').hidden=$('again').hidden=$('send').hidden=true;say.textContent='No wrong answers. Well, one right one.';draw();$('sheet').scrollIntoView({block:'center'});return true};
+$('sheet').hidden=false;if(!open())fresh();addEventListener('hashchange',open);new ResizeObserver(draw).observe(c)}</script>
 </body></html>
