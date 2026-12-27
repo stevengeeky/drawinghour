@@ -73,6 +73,20 @@ def collect(old, now, get=fetch):
         if e and dt.datetime.fromisoformat(e["end"]) > now: events.append(e)
     return sorted(events, key=lambda e: e["start"]), problems
 
+def by_hand(events, now):
+    """Nights with no ticket page yet, from dates-without-tickets.txt. Kept out of events.json, which only holds what a page said."""
+    taken = {dt.datetime.fromisoformat(e["start"]).astimezone(TZ).date() for e in events}
+    out, f = [], HERE / "dates-without-tickets.txt"
+    for line in f.read_text().splitlines() if f.exists() else []:
+        if not line.strip() or line.startswith("#"): continue
+        start, venue, city, words = (x.strip() for x in line.split("|"))
+        a = dt.datetime.fromisoformat(start).replace(tzinfo=TZ)
+        # No end time is known: the row stays up until the day is over, and the page never shows an end.
+        end = a.replace(hour=23, minute=59)
+        if end > now and a.date() not in taken:
+            out.append(dict(url="", start=a.isoformat(), end=end.isoformat(), venue=venue, city=city, words=words))
+    return out
+
 def clock(t, half=True):
     s = f"{t.hour % 12 or 12}" + (f":{t.minute:02d}" if t.minute else "")
     return s + (" am" if t.hour < 12 else " pm") if half else s
@@ -81,6 +95,10 @@ def row(e):
     a, b = (dt.datetime.fromisoformat(e[k]).astimezone(TZ) for k in ("start", "end"))
     when = f"{clock(a, (a.hour < 12) != (b.hour < 12))} to {clock(b)}"
     where = e["venue"] + (f", {e['city']}" if e["city"] else "")
+    if not e["url"]:
+        x = html.escape
+        return (f'<li data-end="{x(e["end"])}"><b>{a:%a} {a.day} {a:%B}</b>'
+                f'<span>{x(clock(a))} at {x(where)}. {x(e["words"])}</span></li>')
     p = e["price"]
     cost = "" if p is None else " Free." if p == 0 else f" ${p:.2f} with fees.".replace(".00", "") if "eventbrite" in e["url"] else f" ${p:.2f}.".replace(".00", "")
     if "eventbrite" in e["url"]:
@@ -102,11 +120,13 @@ def render(page, events):
 if __name__ == "__main__":
     cache, page = HERE / "events.json", HERE / "index.html"
     old = json.loads(cache.read_text()) if cache.exists() else []
-    events, problems = collect(old, dt.datetime.now(dt.timezone.utc))
-    before = page.read_text(); after = render(before, events)
+    now = dt.datetime.now(dt.timezone.utc)
+    events, problems = collect(old, now)
+    shown = sorted(events + by_hand(events, now), key=lambda e: dt.datetime.fromisoformat(e["start"]))
+    before = page.read_text(); after = render(before, shown)
     if after != before: page.write_text(after)
     cache.write_text(json.dumps(events, indent=1) + "\n")
-    print(f"{len(events)} upcoming; page {'updated' if after != before else 'already right'}")
-    for e in events: print(" ", e["start"], e["venue"], e["price"])
+    print(f"{len(shown)} upcoming; page {'updated' if after != before else 'already right'}")
+    for e in shown: print(" ", e["start"], e["venue"], e.get("price"))
     for p in problems: print("PROBLEM", p)
     sys.exit(bool(problems))

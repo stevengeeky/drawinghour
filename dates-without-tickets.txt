@@ -1,0 +1,4 @@
+# Nights with a date and a start time but no ticket page yet. One per line:
+# start | venue | city | a few words
+# A line steps aside by itself once a ticketed event on the same day appears, and when its day is over.
+2027-01-28T19:00 | 8th Day Distillery | Indianapolis | A drawing night.

@@ -47,6 +47,15 @@ class T(unittest.TestCase):
         self.assertIn("The first Tuesday of the year.", u.row(jan))
         self.assertNotIn("of the year", u.row(dict(jan, start="2027-01-12T18:30:00-05:00", end="2027-01-12T20:30:00-05:00")))
         self.assertNotIn("of the year", u.row(dict(jan, start="2026-12-22T18:30:00-05:00", end="2026-12-22T20:30:00-05:00")))
+    def test_night_without_tickets_shows_start_only(self):
+        when = dt.datetime(2026, 12, 28, tzinfo=dt.timezone.utc)
+        e, = u.by_hand([], when); r = u.row(e)
+        self.assertIn("<b>Thu 28 January</b><span>7 pm at 8th Day Distillery, Indianapolis. A drawing night.</span></li>", r)
+        for no in ("<a", "$", " to ", "Free"): self.assertNotIn(no, r)
+    def test_night_without_tickets_leaves_when_over_or_ticketed(self):
+        self.assertEqual(len(u.by_hand([], dt.datetime(2027, 1, 29, 3, tzinfo=dt.timezone.utc))), 1)
+        self.assertEqual(u.by_hand([], dt.datetime(2027, 1, 29, 6, tzinfo=dt.timezone.utc)), [])
+        self.assertEqual(u.by_hand([dict(start="2027-01-29T00:00:00+00:00")], NOW), [])
     def test_missing_markers_stop(self):
         with self.assertRaises(SystemExit): u.render("<html>", [])
 unittest.main()
